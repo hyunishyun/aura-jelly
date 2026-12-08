@@ -54,6 +54,7 @@ import com.hyun.aurajelly.data.ActiveMode
 import com.hyun.aurajelly.data.DisplayMode
 import com.hyun.aurajelly.data.JellyConfig
 import com.hyun.aurajelly.data.JellyRuntimeController
+import com.hyun.aurajelly.overlay.JellyAccessibilityOverlayService
 import com.hyun.aurajelly.overlay.JellyOverlayService
 import com.hyun.aurajelly.sim.JellyPaletteId
 import kotlin.math.roundToInt
@@ -79,6 +80,9 @@ class MainActivity : ComponentActivity() {
             val activeMode by JellyRuntimeController.activeMode.collectAsState()
             val isPaused by JellyRuntimeController.isPaused.collectAsState()
             val overlayGranted by hasOverlayPermission
+            val a11yConnected by JellyAccessibilityOverlayService.isConnected.collectAsState()
+            val a11yEnabled by JellyAccessibilityOverlayService.overlayEnabled.collectAsState()
+            val a11yError by JellyAccessibilityOverlayService.lastError.collectAsState()
 
             AuraJellyTheme {
                 ControlScreen(
@@ -86,6 +90,15 @@ class MainActivity : ComponentActivity() {
                     activeMode = activeMode,
                     isPaused = isPaused,
                     overlayGranted = overlayGranted,
+                    a11yConnected = a11yConnected,
+                    a11yEnabled = a11yEnabled,
+                    a11yError = a11yError,
+                    onOpenAccessibilitySettings = {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    },
+                    onToggleA11yOverlay = {
+                        JellyAccessibilityOverlayService.setOverlayEnabled(!a11yEnabled)
+                    },
                     onGrantOverlay = { openOverlaySettings() },
                     onStartOrStop = {
                         if (activeMode == ActiveMode.NONE) {
@@ -203,6 +216,11 @@ private fun ControlScreen(
     activeMode: ActiveMode,
     isPaused: Boolean,
     overlayGranted: Boolean,
+    a11yConnected: Boolean,
+    a11yEnabled: Boolean,
+    a11yError: String?,
+    onOpenAccessibilitySettings: () -> Unit,
+    onToggleA11yOverlay: () -> Unit,
     onGrantOverlay: () -> Unit,
     onStartOrStop: () -> Unit,
     onTogglePause: () -> Unit,
@@ -269,6 +287,62 @@ private fun ControlScreen(
                         fontSize = 12.sp,
                         color = if (isRunning) Color(0xFFBDF0FF) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+
+            // Accessibility Overlay Card (Borderless Top-Most Experiment)
+            SectionCard(title = "Top-Most Overlay (Accessibility)") {
+                if (!a11yConnected) {
+                    Text(
+                        text = "Enable \"AuraJelly Ambient Overlay\" in Accessibility Settings to test a borderless top-most overlay over other apps.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onOpenAccessibilitySettings,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF9BE6FF),
+                            contentColor = Color(0xFF06131D)
+                        )
+                    ) {
+                        Text("Open Accessibility Settings", fontWeight = FontWeight.SemiBold)
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = onToggleA11yOverlay,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (a11yEnabled) Color(0xFF332032) else Color(0xFF9BE6FF),
+                                contentColor = if (a11yEnabled) Color(0xFFF8B4E0) else Color(0xFF06131D)
+                            )
+                        ) {
+                            Text(
+                                text = if (a11yEnabled) "Hide Overlay" else "Show Overlay",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onOpenAccessibilitySettings,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Settings")
+                        }
+                    }
+                    if (a11yError != null) {
+                        Text(
+                            text = "Overlay error: $a11yError",
+                            fontSize = 12.sp,
+                            color = Color(0xFFFF8A8A)
+                        )
+                    }
                 }
             }
 

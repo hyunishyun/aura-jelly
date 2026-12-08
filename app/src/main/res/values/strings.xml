@@ -7,4 +7,6 @@
     <string name="notif_action_pause">Pause</string>
     <string name="notif_action_resume">Resume</string>
     <string name="notif_action_stop">Stop</string>
+    <string name="a11y_service_label">AuraJelly Ambient Overlay</string>
+    <string name="a11y_service_desc">Displays a non-interactive translucent jellyfish overlay on top of other windows without reading screen content.</string>
 </resources>
