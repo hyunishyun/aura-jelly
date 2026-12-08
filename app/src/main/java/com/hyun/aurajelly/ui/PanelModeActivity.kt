@@ -73,7 +73,7 @@ class PanelModeActivity : ComponentActivity() {
                 setOnClickListener {
                     startActivity(
                         Intent(context, MainActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     )
                 }
             }
@@ -153,7 +153,7 @@ class PanelModeActivity : ComponentActivity() {
         row.visibility = View.VISIBLE
         hideControlsJob?.cancel()
         hideControlsJob = lifecycleScope.launch {
-            delay(3000)
+            delay(4000)
             row.visibility = View.GONE
         }
     }

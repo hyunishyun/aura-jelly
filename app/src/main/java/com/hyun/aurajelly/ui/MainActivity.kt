@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -66,7 +67,11 @@ class MainActivity : ComponentActivity() {
                             JellyRuntimeController.requestStop()
                         } else {
                             PanelModeActivity.launch(this)
+                            finish()
                         }
+                    },
+                    onHideControls = {
+                        finish()
                     },
                     onSelectPalette = { palette ->
                         repo.update { it.copy(palette = palette) }
@@ -110,6 +115,7 @@ private fun ControlScreen(
     config: JellyConfig,
     isRunning: Boolean,
     onStartOrStop: () -> Unit,
+    onHideControls: () -> Unit,
     onSelectPalette: (JellyPaletteId) -> Unit,
     onGlowChange: (Float) -> Unit,
     onCountChange: (Int) -> Unit,
@@ -165,23 +171,38 @@ private fun ControlScreen(
                 }
             }
 
-            // Primary Start / Stop button
-            Button(
-                onClick = onStartOrStop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) Color(0xFF332032) else Color(0xFF9BE6FF),
-                    contentColor = if (isRunning) Color(0xFFF8B4E0) else Color(0xFF06131D)
-                )
+            // Primary Start / Stop + Hide Controls buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = if (isRunning) "Stop Floating" else "Start Floating",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
-                )
+                Button(
+                    onClick = onStartOrStop,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isRunning) Color(0xFF332032) else Color(0xFF9BE6FF),
+                        contentColor = if (isRunning) Color(0xFFF8B4E0) else Color(0xFF06131D)
+                    )
+                ) {
+                    Text(
+                        text = if (isRunning) "Stop Floating" else "Start Floating",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
+                    )
+                }
+
+                if (isRunning) {
+                    OutlinedButton(
+                        onClick = onHideControls,
+                        modifier = Modifier.height(48.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("Done")
+                    }
+                }
             }
 
             // Palette Selector
