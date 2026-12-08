@@ -486,7 +486,7 @@ private fun ControlScreen(
             }
 
             Text(
-                text = "Tip: Once floating in Overlay Mode, you can close or minimize this window. Use the notification controls to Pause or Stop anytime.",
+                text = "Tip for XREAL Aura: Tap Start Floating in XR Panel mode, then resize the jellyfish window wide so the system frame sits outside your central view. Tap the jellyfish panel anytime to reveal Controls / Close.",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 17.sp

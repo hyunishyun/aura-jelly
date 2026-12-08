@@ -21,11 +21,11 @@ class JellyConfigRepository(private val prefs: SharedPreferences) {
     private fun load(): JellyConfig {
         val palName = prefs.getString(KEY_PALETTE, JellyPaletteId.ORCHID.name)
         val palette = JellyPaletteId.entries.firstOrNull { it.name == palName } ?: JellyPaletteId.ORCHID
-        val modeName = prefs.getString(KEY_MODE, DisplayMode.OVERLAY.name)
-        val mode = DisplayMode.entries.firstOrNull { it.name == modeName } ?: DisplayMode.OVERLAY
+        val modeName = prefs.getString(KEY_MODE, DisplayMode.PANEL.name)
+        val mode = DisplayMode.entries.firstOrNull { it.name == modeName } ?: DisplayMode.PANEL
         return JellyConfig(
             palette = palette,
-            glow = prefs.getFloat(KEY_GLOW, 0.45f),
+            glow = prefs.getFloat(KEY_GLOW, 0.62f),
             count = prefs.getInt(KEY_COUNT, 1),
             speed = prefs.getFloat(KEY_SPEED, 1.0f),
             size = prefs.getFloat(KEY_SIZE, 1.0f),

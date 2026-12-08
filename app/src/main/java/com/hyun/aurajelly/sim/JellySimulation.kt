@@ -75,9 +75,9 @@ class JellyEntity(
             else -> -2.4f
         }
         y = when (idx) {
-            0 -> 1.85f
-            1 -> 0.95f
-            else -> 1.45f
+            0 -> 0.85f
+            1 -> 0.25f
+            else -> 0.65f
         }
         z = tierZ[idx % tierZ.size]
 
@@ -161,8 +161,8 @@ class JellyEntity(
             1 -> 1.5f
             else -> -1.6f
         }
-        val targetX = sin(time * 0.14f + seed) * 2.5f + offsetX
-        val targetY = cos(time * 0.18f + seed * 0.7f) * 0.95f + 1.65f
+        val targetX = sin(time * 0.14f + seed) * 2.9f + offsetX
+        val targetY = cos(time * 0.18f + seed * 0.7f) * 1.15f + 0.75f
         val dx = targetX - x
         val dy = targetY - y
         val desiredRotZ = atan2(-dx, max(0.45f, dy + 1.2f)) * 0.72f

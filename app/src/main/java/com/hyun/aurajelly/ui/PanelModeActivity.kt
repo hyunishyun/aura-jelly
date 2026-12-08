@@ -7,8 +7,12 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.hyun.aurajelly.AuraJellyApp
 import com.hyun.aurajelly.data.ActiveMode
@@ -20,22 +24,30 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Translucent separate-task Home Space panel fallback hosting the exact same JellyTextureView.
+ * Edge-to-edge pure-black optical-see-through Home Space panel hosting JellyTextureView.
+ * On optical see-through optics (XREAL Aura), #000000 renders optically transparent.
  */
 class PanelModeActivity : ComponentActivity() {
 
     private var jellyView: JellyTextureView? = null
-    private var closeButton: TextView? = null
-    private var hideButtonJob: Job? = null
+    private var controlsRow: LinearLayout? = null
+    private var hideControlsJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
         JellyRuntimeController.beginMode(DisplayMode.PANEL)
         val repo = (application as AuraJellyApp).configRepository
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.TRANSPARENT)
+            // Pure black is optically transparent on additive see-through glasses (XREAL Aura)
+            setBackgroundColor(Color.BLACK)
         }
 
         val textureView = JellyTextureView(this).apply {
@@ -50,33 +62,59 @@ class PanelModeActivity : ComponentActivity() {
             )
         )
 
-        val closeBtn = TextView(this).apply {
-            text = "Close"
-            textSize = 13f
-            setTextColor(Color.WHITE)
-            setBackgroundColor(0x88141B29.toInt())
-            setPadding(28, 14, 28, 14)
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             visibility = View.GONE
-            setOnClickListener {
-                JellyRuntimeController.stopAll()
-                finish()
+
+            val settingsBtn = TextView(context).apply {
+                text = "Controls"
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                setBackgroundColor(0x99121A2B.toInt())
+                setPadding(26, 14, 26, 14)
+                setOnClickListener {
+                    startActivity(
+                        Intent(context, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    )
+                }
             }
+            val closeBtn = TextView(context).apply {
+                text = "Close"
+                textSize = 13f
+                setTextColor(0xFFF8B4E0.toInt())
+                setBackgroundColor(0x99261626.toInt())
+                setPadding(26, 14, 26, 14)
+                setOnClickListener {
+                    JellyRuntimeController.stopAll()
+                    finish()
+                }
+            }
+
+            addView(settingsBtn)
+            addView(
+                closeBtn,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginStart = 12 }
+            )
         }
-        closeButton = closeBtn
+        controlsRow = controls
         root.addView(
-            closeBtn,
+            controls,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.END
             ).apply {
-                topMargin = 24
-                marginEnd = 24
+                topMargin = 20
+                marginEnd = 20
             }
         )
 
         root.setOnClickListener {
-            showCloseBriefly()
+            showControlsBriefly()
         }
 
         setContentView(root)
@@ -105,20 +143,20 @@ class PanelModeActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        hideButtonJob?.cancel()
+        hideControlsJob?.cancel()
         jellyView?.release()
         jellyView = null
         JellyRuntimeController.notifyHostStopped(ActiveMode.PANEL)
         super.onDestroy()
     }
 
-    private fun showCloseBriefly() {
-        val btn = closeButton ?: return
-        btn.visibility = View.VISIBLE
-        hideButtonJob?.cancel()
-        hideButtonJob = lifecycleScope.launch {
+    private fun showControlsBriefly() {
+        val row = controlsRow ?: return
+        row.visibility = View.VISIBLE
+        hideControlsJob?.cancel()
+        hideControlsJob = lifecycleScope.launch {
             delay(3000)
-            btn.visibility = View.GONE
+            row.visibility = View.GONE
         }
     }
 

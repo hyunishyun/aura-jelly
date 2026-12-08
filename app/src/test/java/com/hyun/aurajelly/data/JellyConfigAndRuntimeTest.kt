@@ -12,11 +12,11 @@ class JellyConfigAndRuntimeTest {
     fun defaultConfigMatchesSpec() {
         val cfg = JellyConfig()
         assertEquals(JellyPaletteId.ORCHID, cfg.palette)
-        assertEquals(0.45f, cfg.glow, 0.001f)
+        assertEquals(0.62f, cfg.glow, 0.001f)
         assertEquals(1, cfg.count)
         assertEquals(1.0f, cfg.speed, 0.001f)
         assertEquals(1.0f, cfg.size, 0.001f)
-        assertEquals(DisplayMode.OVERLAY, cfg.preferredMode)
+        assertEquals(DisplayMode.PANEL, cfg.preferredMode)
     }
 
     @Test
