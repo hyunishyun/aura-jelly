@@ -15,8 +15,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.hyun.aurajelly.AuraJellyApp
-import com.hyun.aurajelly.data.ActiveMode
-import com.hyun.aurajelly.data.DisplayMode
 import com.hyun.aurajelly.data.JellyRuntimeController
 import com.hyun.aurajelly.render.JellyTextureView
 import kotlinx.coroutines.Job
@@ -42,7 +40,7 @@ class PanelModeActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        JellyRuntimeController.beginMode(DisplayMode.PANEL)
+        JellyRuntimeController.markRunning()
         val repo = (application as AuraJellyApp).configRepository
 
         val root = FrameLayout(this).apply {
@@ -86,7 +84,7 @@ class PanelModeActivity : ComponentActivity() {
                 setBackgroundColor(0x99261626.toInt())
                 setPadding(26, 14, 26, 14)
                 setOnClickListener {
-                    JellyRuntimeController.stopAll()
+                    JellyRuntimeController.requestStop()
                     finish()
                 }
             }
@@ -146,7 +144,7 @@ class PanelModeActivity : ComponentActivity() {
         hideControlsJob?.cancel()
         jellyView?.release()
         jellyView = null
-        JellyRuntimeController.notifyHostStopped(ActiveMode.PANEL)
+        JellyRuntimeController.markStopped()
         super.onDestroy()
     }
 

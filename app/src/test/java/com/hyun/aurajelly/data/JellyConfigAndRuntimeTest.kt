@@ -9,14 +9,13 @@ import org.junit.Test
 class JellyConfigAndRuntimeTest {
 
     @Test
-    fun defaultConfigMatchesSpec() {
+    fun defaultConfigMatchesAuraDefaults() {
         val cfg = JellyConfig()
         assertEquals(JellyPaletteId.ORCHID, cfg.palette)
         assertEquals(0.62f, cfg.glow, 0.001f)
         assertEquals(1, cfg.count)
         assertEquals(1.0f, cfg.speed, 0.001f)
         assertEquals(1.0f, cfg.size, 0.001f)
-        assertEquals(DisplayMode.PANEL, cfg.preferredMode)
     }
 
     @Test
@@ -45,30 +44,14 @@ class JellyConfigAndRuntimeTest {
     }
 
     @Test
-    fun runtimeStateMachineEnforcesMutualExclusionAndPauseResume() {
-        val sm = RuntimeStateMachine()
-        assertEquals(ActiveMode.NONE, sm.activeMode)
-        assertFalse(sm.isPaused)
+    fun runtimeControllerTracksRunningAndStopLifecycle() {
+        JellyRuntimeController.markStopped()
+        assertFalse(JellyRuntimeController.isRunning.value)
 
-        val startOverlay = sm.requestStart(DisplayMode.OVERLAY)
-        assertEquals(ActiveMode.OVERLAY, sm.activeMode)
-        assertFalse(startOverlay.stopOverlay)
-        assertTrue(startOverlay.stopPanel)
+        JellyRuntimeController.markRunning()
+        assertTrue(JellyRuntimeController.isRunning.value)
 
-        sm.setPaused(true)
-        assertTrue(sm.isPaused)
-
-        // Switching to Panel while Overlay is active must stop Overlay and clear pause
-        val switchPanel = sm.requestStart(DisplayMode.PANEL)
-        assertEquals(ActiveMode.PANEL, sm.activeMode)
-        assertFalse(sm.isPaused)
-        assertTrue(switchPanel.stopOverlay)
-        assertFalse(switchPanel.stopPanel)
-
-        val stopAll = sm.requestStop()
-        assertEquals(ActiveMode.NONE, sm.activeMode)
-        assertFalse(sm.isPaused)
-        assertTrue(stopAll.stopOverlay)
-        assertTrue(stopAll.stopPanel)
+        JellyRuntimeController.requestStop()
+        assertFalse(JellyRuntimeController.isRunning.value)
     }
 }

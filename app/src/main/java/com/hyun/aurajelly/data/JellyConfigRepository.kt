@@ -21,15 +21,12 @@ class JellyConfigRepository(private val prefs: SharedPreferences) {
     private fun load(): JellyConfig {
         val palName = prefs.getString(KEY_PALETTE, JellyPaletteId.ORCHID.name)
         val palette = JellyPaletteId.entries.firstOrNull { it.name == palName } ?: JellyPaletteId.ORCHID
-        val modeName = prefs.getString(KEY_MODE, DisplayMode.PANEL.name)
-        val mode = DisplayMode.entries.firstOrNull { it.name == modeName } ?: DisplayMode.PANEL
         return JellyConfig(
             palette = palette,
             glow = prefs.getFloat(KEY_GLOW, 0.62f),
             count = prefs.getInt(KEY_COUNT, 1),
             speed = prefs.getFloat(KEY_SPEED, 1.0f),
-            size = prefs.getFloat(KEY_SIZE, 1.0f),
-            preferredMode = mode
+            size = prefs.getFloat(KEY_SIZE, 1.0f)
         ).sanitized()
     }
 
@@ -40,7 +37,6 @@ class JellyConfigRepository(private val prefs: SharedPreferences) {
             .putInt(KEY_COUNT, cfg.count)
             .putFloat(KEY_SPEED, cfg.speed)
             .putFloat(KEY_SIZE, cfg.size)
-            .putString(KEY_MODE, cfg.preferredMode.name)
             .apply()
     }
 
@@ -51,7 +47,6 @@ class JellyConfigRepository(private val prefs: SharedPreferences) {
         private const val KEY_COUNT = "count"
         private const val KEY_SPEED = "speed"
         private const val KEY_SIZE = "size"
-        private const val KEY_MODE = "preferred_mode"
 
         fun create(context: Context): JellyConfigRepository =
             JellyConfigRepository(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
